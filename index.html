@@ -330,7 +330,7 @@ const FICHES=FR?[
 {id:'acc',t:'Accents : é, è, ê',c:'accent',r:'é en fin de syllabe ; è devant une syllabe muette ; ê remplace souvent un ancien « s ».',a:'ê : cherche un mot de la même famille avec un s : forêt → forestier.',e:['élève, fête (festival), hôpital (hospitalier)']},
 {id:'maj',t:'Majuscules',c:'majuscule',r:'Majuscule en début de phrase, aux noms propres, aux pays et aux habitants (les Français), mais pas aux langues, aux adjectifs, aux jours ni aux mois.',a:'Le peuple prend la majuscule, la langue non.',e:['Les Français parlent français.','lundi 3 mars']}
 ]:[];
-const PROG=FR?(window.PLUME_PROG||{levels:['CP','CE1','CE2','CM1','CM2','6e','5e','4e','3e','Lycée'],lv:{},fiches:[],items:[]}):{levels:LC.levels,lv:{},fiches:LC.fiches,items:LC.items};
+const PROG=FR?(window.PLUME_PROG||{levels:['CP','CE1','CE2','CM1','CM2','6e','5e','4e','3e','Seconde','Première','Terminale'],lv:{},fiches:[],items:[]}):{levels:LC.levels,lv:{},fiches:LC.fiches,items:LC.items};
 const LEVELS=PROG.levels.concat(['Mes chapitres']);const LVI=n=>{const i=LEVELS.indexOf(n);return i<0?LEVELS.length:i};
 FICHES.forEach(f=>{f.n=PROG.lv[f.id]||'CM1'});FICHES.push(...PROG.fiches);
 let chap=load(K('chap'),[]).filter(c=>c&&c.id&&c.t&&Array.isArray(c.e));
@@ -716,7 +716,7 @@ $('#pcStart').onchange=e=>{start=+e.target.value;save(K('start'),start);renderPr
 $('#pcTest').onclick=()=>{const P=pool().filter(x=>!x.k.startsWith('g'));const items=PROG.levels.flatMap(n=>shuffle(P.filter(x=>FI[x.th]?.n===n)).slice(0,PER));startSession(items,'Test de niveau',{test:true})};
 const endTest=()=>{const rows=PROG.levels.map(n=>[n,S.lr[n]||[0,0]]);let st=rows.findIndex(([n,r])=>r[1]&&r[0]<r[1]);if(st<0)st=PROG.levels.length-1;
 start=st;save(K('start'),start);$('#combo').textContent='';$('#pInfo').textContent='Test de niveau terminé';$('#pBar').style.width='100%';
-$('#pBox').innerHTML=`<p class="q">Score : <b>${S.ok} / ${S.items.length}</b></p><div class="rows" style="max-width:420px">${rows.map(([n,r])=>`<div class="row" style="grid-template-columns:5em minmax(0,1fr) 4em"><span>${esc(n)}</span><div class="meter"><i style="width:${r[1]?r[0]/r[1]*100:0}%;background:${r[0]===r[1]?'var(--ok)':'var(--red)'}"></i></div><span>${r[0]}/${r[1]}</span></div>`).join('')}</div>
+$('#pBox').innerHTML=`<p class="q">Score : <b>${S.ok} / ${S.items.length}</b></p><div class="rows" style="max-width:420px">${rows.map(([n,r])=>`<div class="row" style="grid-template-columns:6.5em minmax(0,1fr) 4em"><span>${esc(n)}</span><div class="meter"><i style="width:${r[1]?r[0]/r[1]*100:0}%;background:${r[0]===r[1]?'var(--ok)':'var(--red)'}"></i></div><span>${r[0]}/${r[1]}</span></div>`).join('')}</div>
 <p class="hand" style="margin-top:16px">Je te conseille de commencer au niveau ${esc(PROG.levels[st])}.</p><p class="muted small">Ton parcours démarre à ce niveau. Tu peux le changer dans l'onglet Programme.</p>
 <div class="bar"><button class="main" id="tGo">Commencer le parcours</button><button id="tBack">Voir le programme</button></div>`;
 $('#tGo').onclick=()=>{const f=nextCh();if(f)startLesson(f.id)};$('#tBack').onclick=()=>{S=null;go('programme')}};
@@ -730,7 +730,7 @@ if(LC.sample)$('#txt').value=LC.sample;
 ['#txt','#dtxt'].forEach(q=>$(q).setAttribute('dir',LC.dir==='rtl'?'rtl':'auto'));$('#out').setAttribute('dir',LC.dir==='rtl'?'rtl':'auto');$('#dpeek').setAttribute('dir','auto');$('#dres').setAttribute('dir','auto');
 if(CUR==='ar'){const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600&display=swap';document.head.appendChild(l)}
 $('#langCode').textContent=CUR.toUpperCase();$('#langName').textContent=LC.nom;
-const LLIST=[{...FRC,levels:(window.PLUME_PROG?.levels)||['CP','Lycée'],n:25+((window.PLUME_PROG?.fiches.length)||0)}].concat(Object.values(LANGS).map(l=>({...l,n:l.fiches.length})));
+const LLIST=[{...FRC,levels:(window.PLUME_PROG?.levels)||['CP','Terminale'],n:25+((window.PLUME_PROG?.fiches.length)||0)}].concat(Object.values(LANGS).map(l=>({...l,n:l.fiches.length})));
 const renderLP=()=>{$('#lgrid').innerHTML=LLIST.map(l=>{const d=load(l.code==='fr'?'plume.days':'plume.'+l.code+'.days',{}),t=Object.values(d).reduce((a,x)=>a+(x?.tot||0),0);
 return`<button class="lcard${LANG&&l.code===CUR?' cur':''}" data-lang="${l.code}"><b${l.dir==='rtl'?' dir="rtl"':''}>${esc(l.natif)}</b><span>${esc(l.nom)}</span><small>${l.n} chapitres · ${esc(l.levels[0])} → ${esc(l.levels[l.levels.length-1])}${t?` · ${t} exercices faits`:''}</small></button>`}).join('');
 $('#lpClose').hidden=!LANG;$('#lp').hidden=false;setTimeout(()=>$('#lgrid .cur, #lgrid button')?.focus(),30)};

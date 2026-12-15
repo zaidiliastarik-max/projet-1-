@@ -1,5 +1,5 @@
 /* Plume : fonctionne hors ligne. Changer VERSION à chaque mise à jour. */
-const VERSION='plume-v3';
+const VERSION='plume-v4';
 const FILES=['./','index.html','programme.js','grammaire.js','lang-en.js','lang-ar.js','lang-es.js','manifest.webmanifest','brand/icon.svg','brand/icon-180.png','brand/icon-192.png','brand/icon-512.png','brand/icon-full-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==VERSION).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
