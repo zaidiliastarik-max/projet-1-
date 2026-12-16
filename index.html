@@ -272,7 +272,7 @@ header h1{padding-right:150px}
 <div id="mast" class="rows"></div>
 <div class="grid" style="margin-top:28px">
 <div><h3>Mes dernières fautes dans mes textes</h3><div id="recent" class="cards"></div></div>
-<div><h3>Mes données</h3><p class="muted small">Tout reste dans ce navigateur. Tu peux repartir de zéro.</p><button id="reset">Tout effacer</button></div>
+<div><h3>Mes données</h3><p class="muted small" id="dataNote">Ta progression est enregistrée sur cet appareil. Garde une copie de secours, ou transfère-la vers un autre appareil.</p><div class="bar"><button class="blue" id="bkOut">Sauvegarder ma progression</button><button id="bkIn">Restaurer une sauvegarde</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div><p class="muted small" id="bkSt" role="status"></p><button id="reset">Tout effacer</button></div>
 </div>
 </section>
 
@@ -293,7 +293,7 @@ header h1{padding-right:150px}
 <script src="lang-ar.js"></script>
 <script src="lang-es.js"></script>
 <script>
-{
+const PLUME_MAIN=()=>{
 const $=s=>document.querySelector(s);
 const STANDALONE=!(window.claude&&typeof window.claude.use==='function');
 const LANGS=window.PLUME_LANGS||{};
@@ -306,7 +306,7 @@ const nz=s=>LC.norm?LC.norm(String(s)):String(s);
 const dirA=s=>{const m=String(s??'').match(/[A-Za-zÀ-ÿ\u0590-\u08FF]/);return m&&/[\u0590-\u08FF]/.test(m[0])?' dir="rtl"':''};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
-const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}window.__plumeSync?.(k)};
 const pad=n=>String(n).padStart(2,'0');
 const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const dayAgo=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return d};
@@ -756,11 +756,38 @@ $('#lgrid').onclick=e=>{const b=e.target.closest('[data-lang]');if(!b)return;con
 if(c===CUR){LANG=c;$('#lp').hidden=true;return}try{tts?.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}location.reload()};
 if(!LANG)renderLP();
 
+/* --------- Sauvegarde --------- */
+if(window.__plumeCloud)$('#dataNote').textContent='Ta progression est enregistrée sur ton compte Claude : tu la retrouves à chaque visite. Tu peux aussi en garder une copie.';
+$('#bkOut').onclick=()=>{const o={app:'plume',v:1,date:new Date().toISOString(),data:{}};Object.keys(localStorage).filter(k=>k.startsWith('plume.')&&k!=='plume.__t').forEach(k=>o.data[k]=localStorage.getItem(k));
+const fn=`plume-sauvegarde-${today()}.json`,ok='Sauvegarde créée. Garde le fichier (Fichiers, iCloud, mail…).';
+if(!STANDALONE){claude.use('downloads').then(d=>d?d.save({filename:fn,data:JSON.stringify(o)}).then(()=>{$('#bkSt').textContent=ok}):Promise.reject()).catch(()=>{$('#bkSt').textContent='Le téléchargement n\'a pas été fait ici. Ta progression reste enregistrée sur ton compte.'});return}
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();$('#bkSt').textContent=ok};
+$('#bkIn').onclick=()=>$('#bkFile').click();
+$('#bkFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(o?.app!=='plume'||typeof o.data!=='object')throw 0;
+Object.entries(o.data).forEach(([k,v])=>{if(k.startsWith('plume.')&&typeof v==='string'){localStorage.setItem(k,v);window.__plumeSync?.(k)}});$('#bkSt').textContent='Progression restaurée. Rechargement…';setTimeout(()=>location.reload(),900)}
+catch(err){$('#bkSt').textContent='Ce fichier n\'est pas une sauvegarde de Plume.'}e.target.value=''};
+
 renderF();route();
 if(!STANDALONE){claude.use('sample').then(s=>{sample=s}).catch(()=>{});claude.use('tts').then(t=>{tts=t;if(!t&&!WS)audioOff()}).catch(()=>{if(!WS)audioOff()})}
 else{['#genBox','#dgen'].forEach(q=>$(q).hidden=true);$('#ltNote').hidden=false;if(!WS)audioOff();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
-}
+};
+/* Démarrage : récupère la progression enregistrée sur le compte (dans Claude) avant d'afficher l'appli. */
+(()=>{const SA=!(window.claude&&typeof window.claude.use==='function'),TS='plume.__t';
+const ts=()=>{try{return JSON.parse(localStorage.getItem(TS))||{}}catch(e){return{}}};
+let col=null,timer=0,ran=false;const dirty=new Set();
+const flush=async()=>{if(!col)return;const ks=[...dirty];dirty.clear();const t=ts();for(const k of ks){const v=localStorage.getItem(k);if(v==null)continue;try{await col.doc(k).set({v,t:t[k]||Date.now()})}catch(e){dirty.add(k)}}};
+window.__plumeSync=k=>{const t=ts();t[k]=Date.now();try{localStorage.setItem(TS,JSON.stringify(t))}catch(e){}if(!col)return;dirty.add(k);clearTimeout(timer);timer=setTimeout(flush,1200)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&dirty.size){clearTimeout(timer);flush()}});
+const run=()=>{if(ran)return;ran=true;PLUME_MAIN()};
+if(SA){try{navigator.storage?.persist?.()}catch(e){}run();return}
+const to=setTimeout(run,8000);
+(async()=>{try{const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;
+const id=await user.id();if(!id)return;const c=db.collection('data/users/'+id),snap=await c.get(),t=ts(),rt={};
+snap.docs.forEach(d=>{const x=d.data();if(typeof x?.v!=='string')return;rt[d.id]=x.t||0;if(!ran&&(!(d.id in t)||rt[d.id]>t[d.id])){try{localStorage.setItem(d.id,x.v);t[d.id]=rt[d.id]}catch(e){}}});
+try{localStorage.setItem(TS,JSON.stringify(t))}catch(e){}
+Object.keys(localStorage).filter(k=>k.startsWith('plume.')&&k!==TS&&(!(k in rt)||(t[k]||0)>rt[k])).forEach(k=>dirty.add(k));
+col=c;window.__plumeCloud=true}catch(e){}finally{clearTimeout(to);run();if(dirty.size)flush()}})()})();
 </script>
 </body>
 </html>
