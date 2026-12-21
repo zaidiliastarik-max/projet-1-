@@ -160,6 +160,9 @@ header .wrap{position:relative}
 .q[dir=rtl]{font-size:clamp(24px,3.6vw,30px);line-height:1.7}.words[dir=rtl] button,.opts[dir=rtl] button{font-size:23px}
 textarea[dir=rtl]{font-family:"Noto Naskh Arabic","Geeza Pro",Tahoma,sans-serif;font-size:20px}
 header h1{padding-right:150px}
+.near{font-size:14px;font-weight:600;color:var(--mid)}
+.lvup{font-family:var(--dt);font-weight:700;font-size:17px;color:#fff;background:var(--ok);border-radius:14px;padding:10px 14px;margin:12px 0 0}
+@media(max-width:600px){nav{flex-wrap:nowrap!important;overflow-x:auto!important;margin-right:-16px;padding-right:16px;-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}}
 @media(max-width:600px){header h1{padding-right:70px}.langbtn{padding:0 12px;font-size:13px;min-height:38px;top:2px}.langbtn .ln{display:none}}
 </style>
 </head>
@@ -227,7 +230,7 @@ header h1{padding-right:150px}
 <section id="v-corriger" hidden>
 <div class="grid">
 <div>
-<div class="paper"><textarea id="txt" spellcheck="false" aria-label="Ton texte à corriger">Hier, je suis allé au marché avec mes parent. Il y avait beaucoup de monde et on a acheter des pommes qui était très bonne. Ces vrai que les fruits de saison sont meilleur, mais il faut ce lever tôt pour les trouvés.</textarea>
+<div class="paper"><textarea id="txt" spellcheck="false" autocorrect="off" autocapitalize="sentences" aria-label="Ton texte à corriger">Hier, je suis allé au marché avec mes parent. Il y avait beaucoup de monde et on a acheter des pommes qui était très bonne. Ces vrai que les fruits de saison sont meilleur, mais il faut ce lever tôt pour les trouvés.</textarea>
 <div id="out" class="copy" hidden></div></div>
 <div class="bar"><button class="main" id="go">Corriger mon texte</button><button id="edit" hidden>Modifier le texte</button><button id="copyfix" hidden>Copier le texte corrigé</button><span id="st" class="muted small" role="status"></span></div>
 <p class="muted small">Texte d'exemple déjà rempli : remplace-le par le tien. Chaque faute nourrit tes séries ciblées.</p><p class="muted small" id="ltNote" hidden>Dans l'appli, la correction est faite par LanguageTool : ton texte est envoyé à ses serveurs pour être analysé. Elle demande une connexion internet.</p>
@@ -244,7 +247,7 @@ header h1{padding-right:150px}
 <div class="bar"><button class="main" id="dplay">Écouter</button><button id="dslow">Plus lentement</button><button id="dnext">Autre phrase</button><button id="dgen" class="blue">Phrase sur mes faiblesses</button></div>
 <p id="dnoaudio" class="note" hidden>La lecture audio n'est pas disponible ici : affiche la phrase 5 secondes, puis écris-la de mémoire. <button id="dshow">Afficher 5 secondes</button></p>
 <p id="dpeek" class="q" hidden></p>
-<div class="paper"><textarea id="dtxt" style="min-height:130px" spellcheck="false" aria-label="Ta dictée"></textarea></div>
+<div class="paper"><textarea id="dtxt" style="min-height:130px" spellcheck="false" autocorrect="off" autocomplete="off" aria-label="Ta dictée"></textarea></div>
 <div class="bar"><button class="main" id="dcheck">Vérifier</button><span id="dscore" class="muted" role="status"></span></div>
 <p id="dres" class="q diff"></p>
 </div>
@@ -315,9 +318,9 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const norm=s=>String(s).trim().replace(/[’`]/g,"'").replace(/\s+/g,' ');
 const CATS=['homophone','accord','conjugaison','participe passé','accent','orthographe d\'usage','ponctuation','majuscule','syntaxe','grammaire','vocabulaire'];
 
-let book=load(K('book'),[]),score=load(K('score'),{ok:0,tot:0,dict:0}),days=load(K('days'),{}),th=load(K('th'),{}),miss=load(K('miss'),[]),seen=load(K('seen'),{}),gen=load(K('gen'),[]),goal=load(K('goal'),20);
+let book=load(K('book'),[]),score=load(K('score'),{ok:0,tot:0,dict:0}),days=load(K('days'),{}),th=load(K('th'),{}),miss=load(K('miss'),[]),seen=load(K('seen'),{}),thd=load(K('thd'),{}),gen=load(K('gen'),[]),goal=load(K('goal'),20);
 const D=()=>days[today()]||(days[today()]={ok:0,tot:0,c:0,f:0,w:0,d:0,dok:0});
-const saveAll=()=>{save(K('days'),days);save(K('th'),th);save(K('miss'),miss);save(K('seen'),seen);save(K('score'),score)};
+const saveAll=()=>{save(K('days'),days);save(K('th'),th);save(K('miss'),miss);save(K('seen'),seen);save(K('score'),score);save(K('thd'),thd)};
 
 const FICHES=FR?[
 {id:'a',t:'a / à',c:'homophone',r:'« a » est le verbe avoir. « à » est une préposition.',a:'Remplace par « avait » : si ça marche, c\'est « a ».',e:['Il a faim. (il avait faim)','Je vais à Paris.']},
@@ -424,13 +427,13 @@ const LV=['à découvrir','fragile','en progrès','acquis'];
 const textErr=id=>{const lim=Date.now()-30*864e5;return book.filter(b=>b.fiche===id&&b.d>lim).length};
 let start=load(K('start'),0);
 const hsh=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return(h>>>0)/4294967296};
-const weight=id=>{const m=mastery(id),te=Math.min(textErr(id),8)*.35;if(m==null)return(LVI(FI[id]?.n)>=start?1:.6)+hsh(id+today())*.3+te;return(1-m)*2+te+((th[id]||[]).length<3?.25:0)};
+const weight=id=>{const m=mastery(id),te=Math.min(textErr(id),8)*.35;if(m==null)return(LVI(FI[id]?.n)>=start?1:.6)+hsh(id+today())*.3+te;const age=(Date.now()-(thd[id]||Date.now()))/864e5;return(1-m)*2+te+Math.min(age/21,1)*(m>=.8?.9:.4)+((th[id]||[]).length<3?.25:0)};
 const weakest=n=>FICHES.map(f=>f.id).sort((a,b)=>weight(b)-weight(a)).slice(0,n);
 
 /* navigation */
 const VIEWS=['aujourdhui','programme','entrainement','corriger','dictee','fiches','progres'];
 const route=()=>{let v=location.hash.slice(1);if(v==='exercices')v='entrainement';if(!VIEWS.includes(v))v='aujourdhui';
-VIEWS.forEach(n=>{$('#v-'+n).hidden=n!==v});document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+v));
+VIEWS.forEach(n=>{$('#v-'+n).hidden=n!==v});document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+v));{const nv=$('#nav'),ca=nv.querySelector('[aria-current]');if(ca&&nv.scrollWidth>nv.clientWidth)nv.scrollTo({left:ca.offsetLeft-nv.clientWidth/2+ca.offsetWidth/2,behavior:'smooth'})}
 if(v==='aujourdhui')renderToday();if(v==='progres')renderProg();if(v==='programme')renderProgramme();if(v==='entrainement'&&!S&&!inLesson)renderPick();};
 addEventListener('hashchange',route);
 const go=v=>{if(location.hash==='#'+v)route();else location.hash=v};
@@ -445,7 +448,7 @@ const s=streak(),pc=d.tot?Math.round(d.ok/d.tot*100):null;
 $('#tstats').innerHTML=`<div class="stat"><b>${s}</b><span>jour${s>1?'s':''} d'affilée</span></div><div class="stat"><b>${pc==null?'–':pc+' %'}</b><span>de réussite aujourd'hui</span></div><div class="stat"><b>${miss.length}</b><span>erreur${miss.length>1?'s':''} à revoir</span></div>`;
 $('#startRev').hidden=!miss.length;
 const w=weakest(3);$('#why').textContent='La série ciblée mélange tes erreurs à revoir et tes règles les plus fragiles : '+w.map(i=>FI[i].t).join(', ')+'.';
-$('#weak').innerHTML=w.map(id=>{const m=mastery(id),l=level(id),te=textErr(id);return`<div class="card"><span class="lvl l${l}">${LV[l]}</span><h3 style="margin:8px 0 4px">${esc(FI[id].t)}</h3><p class="muted small" style="margin:0 0 6px">${m==null?'Pas encore travaillée':'Réussite récente : '+Math.round(m*100)+' %'}${te?' · '+te+' faute'+(te>1?'s':'')+' dans tes textes':''}</p><div class="bar" style="margin:6px 0 0"><button class="blue" data-train="${id}">M'entraîner</button><button data-fiche="${id}">La règle</button></div></div>`}).join('');
+$('#weak').innerHTML=w.map(id=>{const m=mastery(id),l=level(id),te=textErr(id);return`<div class="card"><span class="lvl l${l}">${LV[l]}</span><h3 style="margin:8px 0 4px">${esc(FI[id].t)}</h3><p class="muted small" style="margin:0 0 6px">${m==null?'Pas encore travaillée':'Réussite récente : '+Math.round(m*100)+' %'}${thd[id]&&Date.now()-thd[id]>7*864e5?' · pas revue depuis '+Math.floor((Date.now()-thd[id])/864e5)+' jours':''}${te?' · '+te+' faute'+(te>1?'s':'')+' dans tes textes':''}</p><div class="bar" style="margin:6px 0 0"><button class="blue" data-train="${id}">M'entraîner</button><button data-fiche="${id}">La règle</button></div></div>`}).join('');
 drawChart($('#c7'),7,true);};
 $('#goal').onchange=e=>{goal=+e.target.value;save(K('goal'),goal);renderToday()};
 $('#startDay').onclick=()=>startSession(buildTarget(),'Série ciblée du jour');
@@ -482,24 +485,24 @@ const showItem=()=>{const n=S.items.length;$('#pBar').style.width=(S.i/n*100)+'%
 if(S.i>=n)return endSession();
 const x=S.items[S.i];S.done=false;$('#pInfo').textContent=`${S.name} · ${S.i+1} / ${n}${FI[x.th]&&!S.name.includes(FI[x.th].t)?' · '+FI[x.th].t:''}`;
 let h='';
-if(x.t==='c')h=`<p class="muted small">Choisis la bonne réponse</p><p class="q"${dirA(x.q)}>${blank(x.q)}</p><div class="opts"${dirA(x.o.join(' '))}>${x.o.map((o,i)=>`<button data-o="${i}"><kbd>${i+1}</kbd>${esc(o)}</button>`).join('')}</div>`;
-else if(x.t==='w')h=`<p class="muted small">Écris la forme correcte</p><p class="q"${dirA(x.q)}>${blank(x.q)}</p><form id="wf" class="bar"><input type="text" id="wi" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ta réponse"><button class="blue">Valider</button></form>`;
+if(x.t==='c')h=`<p class="muted small">Choisis la bonne réponse</p><p class="q"${dirA(x.q)}>${blank(x.q)}</p><div class="opts"${dirA(x.o.join(' '))}>${shuffle(x.o.map((o,i)=>[o,i])).map(([o,i],p)=>`<button data-o="${i}" data-p="${p+1}"><kbd>${p+1}</kbd>${esc(o)}</button>`).join('')}</div>`;
+else if(x.t==='w')h=`<p class="muted small">Écris la forme correcte</p><p class="q"${dirA(x.q)}>${blank(x.q)}</p><form id="wf" class="bar"><input type="text" id="wi" dir="auto" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Ta réponse"><button class="blue">Valider</button></form>`;
 else h=`<p class="muted small">${x.t==='p'?esc(x.cons):'Clique sur le mot qui contient une faute'}</p><div class="words q"${dirA(x.s)}>${x.s.split(' ').map((w,i)=>`<button data-w="${i}">${esc(w)}</button>`).join('')}</div>`;
 $('#pBox').innerHTML=h+'<div id="fb"></div>';
-if(x.t==='w')$('#wi').focus();else $('#pBox').querySelector('button')?.focus();};
+if(x.t==='w')$('#wi').focus({preventScroll:true});else $('#pBox').querySelector('button')?.focus({preventScroll:true});const pr=$('#play').getBoundingClientRect();if(pr.top<0||pr.top>innerHeight*.5)scrollTo({top:scrollY+pr.top-12,behavior:'smooth'});};
 const strip=w=>w.replace(/^[¿¡«"(]+/,'').replace(/[.,;:!?…،؛؟»")]+$/,'');
-const answer=(ok,shown)=>{const x=S.items[S.i];S.done=true;
+const answer=(ok,shown)=>{const x=S.items[S.i];S.done=true;const lv0=level(x.th);if(!ok)(S.wrong=S.wrong||[]).push({x,shown});thd[x.th]=Date.now();
 const d=D();d.tot++;if(ok)d.ok++;score.tot++;if(ok)score.ok++;if(S.test){const n=FI[x.th]?.n;const r=S.lr[n]=S.lr[n]||[0,0];r[1]++;if(ok)r[0]++}
 (th[x.th]=th[x.th]||[]).push(ok?1:0);th[x.th]=th[x.th].slice(-12);seen[x.k]=Date.now();
 if(ok){miss=miss.filter(k=>k!==x.k);S.ok++;S.combo++;S.best=Math.max(S.best,S.combo)}else{if(!miss.includes(x.k))miss.push(x.k);S.combo=0}
 saveAll();
 const c=$('#combo');c.textContent=S.combo>=3?`${S.combo} d'affilée !`:'';c.classList.remove('pop');void c.offsetWidth;if(S.combo>=3)c.classList.add('pop');
-const f=FI[x.th],gl=d.tot===goal?'<p class="hand" style="color:var(--ok)">Objectif du jour atteint !</p>':'';
-$('#fb').innerHTML=`<div class="card" style="margin-top:18px"><p class="hand" style="margin:0;${ok?'color:var(--ok)':''}">${ok?'Juste !':'Pas tout à fait.'}</p>${shown?`<p class="pair" style="margin:4px 0">${shown}</p>`:''}<p style="margin:4px 0">${esc(x.why||f?.r||'')}</p>${f?`<p class="note">${esc(f.a)}</p>`:''}${gl}<div class="bar"><button class="main" id="nx">Suivant</button><button data-fiche="${x.th}">Voir la fiche</button></div></div>`;$('#nx').focus();};
+const f=FI[x.th],up=level(x.th)===3&&lv0<3?`<p class="lvup pop">Chapitre acquis : ${esc(f?.t||'')}</p>`:'',gl=d.tot===goal?'<p class="hand" style="color:var(--ok)">Objectif du jour atteint !</p>':'';
+$('#fb').innerHTML=`<div class="card" style="margin-top:18px"><p class="hand" style="margin:0;${ok?'color:var(--ok)':''}">${ok?'Juste !':'Pas tout à fait.'}</p>${shown?`<p class="pair" style="margin:4px 0">${shown}</p>`:''}<p style="margin:4px 0">${esc(x.why||f?.r||'')}</p>${f?`<p class="note">${esc(f.a)}</p>`:''}${up}${gl}<div class="bar"><button class="main" id="nx">Suivant</button><button data-fiche="${x.th}">Voir la fiche</button></div></div>`;$('#nx').focus({preventScroll:true});$('#fb').scrollIntoView({block:'nearest',behavior:'smooth'});};
 $('#pBox').addEventListener('click',e=>{if(!S)return;const x=S.items[S.i];
 if(e.target.id==='nx'){S.i++;showItem();return}
 if(S.done)return;
-const b=e.target.closest('[data-o]');if(b&&x.t==='c'){const i=+b.dataset.o,ok=i===x.a;b.classList.add(ok?'good':'bad');b.parentNode.children[x.a].classList.add('good');answer(ok,ok?'':`La bonne réponse : <b>${esc(x.o[x.a])}</b>`);return}
+const b=e.target.closest('[data-o]');if(b&&x.t==='c'){const i=+b.dataset.o,ok=i===x.a;b.classList.add(ok?'good':'bad');b.parentNode.querySelector(`[data-o="${x.a}"]`).classList.add('good');answer(ok,ok?'':`La bonne réponse : <b>${esc(x.o[x.a])}</b>`);return}
 const w=e.target.closest('[data-w]');
 if(w&&x.t==='p'){const ws=[...w.parentNode.children],tk=ws.map(el=>strip(el.textContent)),tw=x.tg.split(' ').map(strip);let st=-1;
 for(let i=0;i+tw.length<=tk.length;i++)if(tw.every((t,j)=>tk[i+j]===t)){st=i;break}
@@ -509,15 +512,15 @@ if(w&&x.t==='f'){const ws=[...w.parentNode.children],bi=ws.findIndex(el=>strip(e
 if(!ok)w.classList.add('bad');if(bi>=0)ws[bi].classList.add('good');answer(ok,`<s>${esc(x.bad)}</s> → <b>${esc(x.fix)}</b>`)}});
 $('#pBox').addEventListener('submit',e=>{e.preventDefault();if(!S||S.done)return;const x=S.items[S.i],v=norm($('#wi').value);if(!v)return;
 const ok=x.r.some(r=>nz(norm(r)).toLowerCase()===nz(v).toLowerCase());$('#wi').classList.add(ok?'good':'bad');$('#wi').readOnly=true;
-answer(ok,ok?`<b>${esc(x.r[0])}</b>`:`<s>${esc(v)}</s> → <b>${esc(x.r[0])}</b>`)});
+const near=!ok&&x.r.some(r=>fold(nz(norm(r)))===fold(nz(v)));answer(ok,ok?`<b>${esc(x.r[0])}</b>`:`<s>${esc(v)}</s> → <b>${esc(x.r[0])}</b>${near?'<br><span class="near">Presque : seul un accent ou un signe manque.</span>':''}`)});
 document.addEventListener('keydown',e=>{if(!S||$('#play').hidden||$('#v-entrainement').hidden)return;const x=S.items[S.i];if(!x)return;
 if(S.done&&e.key==='Enter'&&e.target.id!=='nx'&&!e.target.closest('[data-fiche]')){e.preventDefault();S.i++;showItem();return}
-if(!S.done&&x.t==='c'&&/^[1-4]$/.test(e.key)&&e.target.tagName!=='INPUT'){$(`[data-o="${+e.key-1}"]`)?.click()}});
+if(!S.done&&x.t==='c'&&/^[1-4]$/.test(e.key)&&e.target.tagName!=='INPUT'){$(`[data-p="${e.key}"]`)?.click()}});
 const endSession=()=>{if(S.test)return endTest();const n=S.items.length,p=Math.round(S.ok/n*100),d=D();
 $('#pInfo').textContent=S.name+' terminée';$('#combo').textContent='';
 const ws=[...new Set(S.items.map(x=>x.th))].map(id=>`<span class="lvl l${level(id)}">${esc(FI[id].t)} : ${LV[level(id)]}</span>`).join(' ');
 $('#pBox').innerHTML=`<p class="q">Score : <b>${S.ok} / ${n}</b> (${p} %) · meilleure série : ${S.best}</p><p class="hand">${p===100?'Parfait, rien à redire !':p>=75?'Très bien, ça rentre !':p>=50?'Bon travail, on consolide.':'Courage : relis les fiches et recommence, c\'est comme ça qu\'on progresse.'}</p>
-<p class="muted">Aujourd'hui : ${d.tot} / ${goal} exercices${d.tot>=goal?' : objectif atteint.':'.'}</p><div class="chips" style="margin:10px 0">${ws}</div>
+<p class="muted">Aujourd'hui : ${d.tot} / ${goal} exercices${d.tot>=goal?' : objectif atteint.':'.'}</p><div class="chips" style="margin:10px 0">${ws}</div>${S.wrong?.length?`<h3 style="margin-top:22px">À retenir de cette série</h3><div class="cards">${S.wrong.map(({x,shown})=>`<div class="card"><p class="small muted" style="margin:0 0 4px">${esc(FI[x.th]?.t||'')}</p><p style="margin:0 0 4px"${dirA(x.q||x.s)}>${esc((x.q||x.s).replace('___','…'))}</p><p class="pair" style="margin:0">${shown}</p></div>`).join('')}</div>`:''}
 <div class="bar"><button class="main" id="again">Nouvelle série ciblée</button>${miss.length?`<button id="rev2">Revoir mes erreurs (${miss.length})</button>`:''}<button id="back">Choisir une règle</button></div>`;
 $('#again').onclick=()=>startSession(buildTarget(),'Série ciblée');$('#rev2')&&($('#rev2').onclick=()=>startSession(buildReview(),'Révision de mes erreurs'));$('#back').onclick=()=>{S=null;renderPick()};$('#again').focus();};
 
@@ -702,7 +705,7 @@ $('#recent').innerHTML=book.slice(0,8).map(b=>`<div class="card"><span class="ta
 $('#rng').onclick=e=>{const b=e.target.closest('button');if(b){range=+b.dataset.r;renderProg()}};
 $('#reset').onclick=()=>{$('#dlg').hidden=false;$('#dno').focus()};
 $('#dno').onclick=()=>{$('#dlg').hidden=true};
-$('#dyes').onclick=()=>{book=[];score={ok:0,tot:0,dict:0};days={};th={};miss=[];seen={};save(K('book'),book);saveAll();$('#dlg').hidden=true;renderProg()};
+$('#dyes').onclick=()=>{book=[];score={ok:0,tot:0,dict:0};days={};th={};thd={};miss=[];seen={};save(K('book'),book);saveAll();$('#dlg').hidden=true;renderProg()};
 
 /* --------- Programme, parcours, leçons, test --------- */
 let pLv='Tout';
