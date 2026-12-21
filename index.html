@@ -160,6 +160,8 @@ header .wrap{position:relative}
 .q[dir=rtl]{font-size:clamp(24px,3.6vw,30px);line-height:1.7}.words[dir=rtl] button,.opts[dir=rtl] button{font-size:23px}
 textarea[dir=rtl]{font-family:"Noto Naskh Arabic","Geeza Pro",Tahoma,sans-serif;font-size:20px}
 header h1{padding-right:150px}
+[dir=rtl] kbd{margin-right:0!important;margin-left:10px!important}
+#play .meter:has(#pBar){margin-top:16px}
 .near{font-size:14px;font-weight:600;color:var(--mid)}
 .lvup{font-family:var(--dt);font-weight:700;font-size:17px;color:#fff;background:var(--ok);border-radius:14px;padding:10px 14px;margin:12px 0 0}
 @media(max-width:600px){nav{flex-wrap:nowrap!important;overflow-x:auto!important;margin-right:-16px;padding-right:16px;-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}}
@@ -280,7 +282,7 @@ header h1{padding-right:150px}
 </section>
 
 </div></main>
-<footer class="band"><div class="wrap">Tes textes, ton carnet et ta progression restent sur cet appareil. Les corrections automatiques peuvent se tromper : en cas de doute, vérifie dans une fiche ou un dictionnaire.</div></footer>
+<footer class="band"><div class="wrap"><span id="priv"></span> Les corrections automatiques peuvent se tromper : en cas de doute, vérifie dans une fiche ou un dictionnaire.</div></footer>
 <div id="dlg" class="dlg" hidden><div><p>Effacer ton carnet, tes scores et ta progression ?</p><div class="bar"><button class="main" id="dyes">Effacer</button><button id="dno">Annuler</button></div></div></div>
 
 <div id="lp" class="lp" hidden role="dialog" aria-modal="true" aria-labelledby="lpT"><svg class="swoosh" viewBox="0 0 600 400" aria-hidden="true"><path d="M-20 330C90 250 170 360 270 280S430 90 620 120" fill="none" stroke="#ff5a3c" stroke-width="46" stroke-linecap="round"/><path d="M60 380C170 320 250 400 350 330S500 190 640 210" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width="22" stroke-linecap="round"/><circle cx="520" cy="60" r="70" fill="#fff" fill-opacity=".07"/></svg><div>
@@ -295,6 +297,7 @@ header h1{padding-right:150px}
 <script src="lang-en.js"></script>
 <script src="lang-ar.js"></script>
 <script src="lang-es.js"></script>
+<script src="exos.js"></script>
 <script>
 const PLUME_MAIN=()=>{
 const $=s=>document.querySelector(s);
@@ -391,7 +394,7 @@ const RAW=[
 ['f','sv',"Les pommes qui était sur la table ont disparu.","était","étaient"],['f','sv',"Mes parents travaille beaucoup.","travaille","travaillent"],
 ['c','leur',"Je ___ ai prêté mon stylo.","leur|leurs",0],['c','leur',"Ils ont vendu ___ maison.","leur|leurs",0],['c','leur',"Elles promènent ___ chiens.","leur|leurs",1],['c','leur',"Ils ont pris ___ manteaux.","leur|leurs",1],
 ['w','leur',"Ils ont oublié (leur) ___ cartables.","leurs"],['f','leur',"Je leurs ai dit la vérité.","leurs","leur"],
-['c','tout',"___ la classe a ri.","Tout|Toute|Toutes",1],['c','tout',"Elles sont ___ émues.","tout|toutes",0],['c','tout',"Je les ai ___ invités.","tout|tous",1],['c','tout',"Elle est ___ rouge.","tout|toute",1],['c','tout',"___ les élèves sont là.","Tout|Tous",1],['c','tout',"Ils sont ___ surpris.","tout|tous",0],
+['c','tout',"___ la classe a ri.","Tout|Toute|Toutes",1],['c','tout',"Elle est ___ émue.","tout|toute",0],['c','tout',"Je les ai ___ invités.","tout|tous",1],['c','tout',"Elle est ___ rouge.","tout|toute",1],['c','tout',"___ les élèves sont là.","Tout|Tous",1],['c','tout',"Il est ___ surpris.","tout|tous",0],
 ['f','tout',"Tout les matins, je bois un café.","Tout","Tous"],
 ['c','fut',"Je te ___ demain sans faute.","téléphonerai|téléphonerais",0],['c','fut',"Je ___ bien un café, s'il vous plaît.","voudrai|voudrais",1],['c','fut',"Demain, je ___ te voir.","viendrai|viendrais",0],['c','fut',"Si j'avais le temps, je ___.","viendrai|viendrais",1],
 ['w','fut',"Si j'étais riche, je (voyager) ___ partout.","voyagerais"],['w','fut',"L'année prochaine, je (partir) ___ au Canada.","partirai"],
@@ -402,7 +405,7 @@ const RAW=[
 ['f','quel',"Je crois quelle a oublié.","quelle","qu'elle"],
 ['c','la',"Il est ___, derrière la porte.","la|là|l'a",1],['c','la',"Elle ___ appelé hier.","la|là|l'a",2],['c','la',"Passe-moi ___ clé.","la|là|l'a",0],['c','la',"Pose-le ___.","la|là|l'a",1],['c','la',"Il ___ déjà vu.","la|là|l'a",2],
 ['f','la',"Je là vois tous les jours.","là","la"],
-['c','quand',"___ viens-tu ?","Quand|Quant|Qu'en",0],['c','quand',"___ à moi, je reste ici.","Quand|Quant|Qu'en",1],['c','quand',"___ penses-tu ?","Quand|Quant|Qu'en",2],
+['c','quand',"___ viens-tu ?","Quand|Quant|Qu'en",0],['c','quand',"___ à moi, je reste ici.","Quand|Quant|Qu'en",1],['c','quand',"___ penses-tu, de ce film ?","Quand|Quant|Qu'en",2],
 ['f','quand',"Quand à lui, il préfère attendre.","Quand","Quant"],
 ['c','ni',"Il ___ a plus de pain.","ni|n'y",1],['c','ni',"Il ne boit ___ vin ni bière.","ni|n'y",0],['f','ni',"Je ni suis jamais allé.","ni","n'y"],
 ['c','sa',"___ me fait plaisir.","Sa|Ça",1],['c','sa',"Elle range ___ chambre.","sa|ça",0],['f','sa',"Sa va bien, merci.","Sa","Ça"],
@@ -425,9 +428,15 @@ const mastery=id=>{const h=th[id]||[];if(!h.length)return null;const l=h.slice(-
 const level=id=>{const m=mastery(id),n=(th[id]||[]).length;return m==null?0:m<.5?1:(m<.8||n<5)?2:3};
 const LV=['à découvrir','fragile','en progrès','acquis'];
 const textErr=id=>{const lim=Date.now()-30*864e5;return book.filter(b=>b.fiche===id&&b.d>lim).length};
-let start=load(K('start'),0);
+let start=load(K('start'),0);const tmpD={},thd0=id=>thd[id];
 const hsh=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return(h>>>0)/4294967296};
-const weight=id=>{const m=mastery(id),te=Math.min(textErr(id),8)*.35;if(m==null)return(LVI(FI[id]?.n)>=start?1:.6)+hsh(id+today())*.3+te;const age=(Date.now()-(thd[id]||Date.now()))/864e5;return(1-m)*2+te+Math.min(age/21,1)*(m>=.8?.9:.4)+((th[id]||[]).length<3?.25:0)};
+/* miss : retire les exercices qui n'existent plus ; thd : retrouve la dernière date de travail des chapitres anciens */
+miss=miss.filter(byKey);BANK.forEach(x=>{if(th[x.th]?.length&&seen[x.k]&&!thd0(x.th))tmpD[x.th]=Math.max(tmpD[x.th]||0,seen[x.k])});Object.assign(thd,tmpD);
+const ageD=id=>thd[id]?(Date.now()-thd[id])/864e5:0;
+/* ordre : chapitres commencés mais pas acquis, puis nouveaux chapitres, puis acquis */
+const weight=id=>{const m=mastery(id),l=level(id),te=Math.min(textErr(id),8)*.35;if(m==null)return(LVI(FI[id]?.n)>=start?1:.6)+hsh(id+today())*.3+te;return l===3?(1-m)+te:1.35+(1-m)*2+te+hsh(id+today())*.1};
+/* chapitres acquis à revoir : après 7 jours, les plus anciens d'abord */
+const dueList=()=>FICHES.map(f=>f.id).filter(id=>level(id)===3&&ageD(id)>=7).sort((a,b)=>thd[a]-thd[b]);
 const weakest=n=>FICHES.map(f=>f.id).sort((a,b)=>weight(b)-weight(a)).slice(0,n);
 
 /* navigation */
@@ -447,7 +456,7 @@ $('#rmsg').textContent=d.tot>=goal?'Objectif atteint !':d.tot?'Continue !':'';$(
 const s=streak(),pc=d.tot?Math.round(d.ok/d.tot*100):null;
 $('#tstats').innerHTML=`<div class="stat"><b>${s}</b><span>jour${s>1?'s':''} d'affilée</span></div><div class="stat"><b>${pc==null?'–':pc+' %'}</b><span>de réussite aujourd'hui</span></div><div class="stat"><b>${miss.length}</b><span>erreur${miss.length>1?'s':''} à revoir</span></div>`;
 $('#startRev').hidden=!miss.length;
-const w=weakest(3);$('#why').textContent='La série ciblée mélange tes erreurs à revoir et tes règles les plus fragiles : '+w.map(i=>FI[i].t).join(', ')+'.';
+const w=weakest(3);const du=dueList().length;$('#why').textContent='La série ciblée mélange tes erreurs à revoir et ces chapitres : '+w.map(i=>FI[i].t).join(', ')+'.'+(du?` Plus une révision de ${du>1?'chapitres acquis':'chapitre acquis'} à ne pas oublier (${du} à revoir).`:'');
 $('#weak').innerHTML=w.map(id=>{const m=mastery(id),l=level(id),te=textErr(id);return`<div class="card"><span class="lvl l${l}">${LV[l]}</span><h3 style="margin:8px 0 4px">${esc(FI[id].t)}</h3><p class="muted small" style="margin:0 0 6px">${m==null?'Pas encore travaillée':'Réussite récente : '+Math.round(m*100)+' %'}${thd[id]&&Date.now()-thd[id]>7*864e5?' · pas revue depuis '+Math.floor((Date.now()-thd[id])/864e5)+' jours':''}${te?' · '+te+' faute'+(te>1?'s':'')+' dans tes textes':''}</p><div class="bar" style="margin:6px 0 0"><button class="blue" data-train="${id}">M'entraîner</button><button data-fiche="${id}">La règle</button></div></div>`}).join('');
 drawChart($('#c7'),7,true);};
 $('#goal').onchange=e=>{goal=+e.target.value;save(K('goal'),goal);renderToday()};
@@ -461,7 +470,7 @@ const N=12;
 const fresh=list=>list.map(x=>[x,(seen[x.k]||0)+Math.random()*36e5]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
 const buildReview=()=>shuffle(miss.map(byKey).filter(Boolean)).slice(0,N);
 const buildTheme=id=>fresh(pool().filter(x=>x.th===id)).slice(0,N);
-const buildTarget=()=>{const out=buildReview().slice(0,4),P=pool(),ws=weakest(4),tw=ws.reduce((a,i)=>a+weight(i),0)||1;
+const buildTarget=()=>{const out=buildReview().slice(0,4),P=pool();dueList().slice(0,3).forEach(id=>{const x=fresh(P.filter(x=>x.th===id&&!out.includes(x)))[0];if(x)out.push(x)});const ws=weakest(4),tw=ws.reduce((a,i)=>a+weight(i),0)||1;
 ws.forEach(id=>{const n=Math.max(1,Math.round((N-out.length)*weight(id)/tw));fresh(P.filter(x=>x.th===id&&!out.includes(x))).slice(0,n).forEach(x=>out.push(x))});
 if(out.length<N)fresh(P.filter(x=>!out.includes(x))).slice(0,N-out.length).forEach(x=>out.push(x));
 return shuffle(out.slice(0,N))};
@@ -638,20 +647,24 @@ const audioOff=()=>{['#dplay','#dslow'].forEach(s=>$(s).hidden=true);$('#dnoaudi
 const WS='speechSynthesis' in window;
 const speakWeb=rate=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(dcur);u.lang=LC.voice;const vs=speechSynthesis.getVoices(),v=vs.find(v=>v.lang.replace('_','-').toLowerCase()===LC.voice.toLowerCase())||vs.find(v=>v.lang.toLowerCase().startsWith(LC.tts));if(v)u.voice=v;u.rate=rate;speechSynthesis.speak(u)}catch(e){audioOff()}};
 const speak=async rate=>{if(!tts){if(WS)speakWeb(rate);return}try{await tts.speak(dcur,{rate,language:LC.tts})}catch(e){if(e?.code==='not_granted'){tts=null;audioOff()}}};
-const newD=s=>{dcur=s;$('#dtxt').value='';$('#dres').innerHTML='';$('#dscore').textContent='';try{tts?.stop()}catch(e){}};
+const newD=s=>{dcur=s;$('#dtxt').value='';$('#dres').innerHTML='';$('#dscore').textContent='';dDone='';try{tts?.stop()}catch(e){}};
 $('#dplay').onclick=()=>speak(.9);$('#dslow').onclick=()=>speak(.7);
 $('#dnext').onclick=()=>{di=(di+1)%DICT.length;newD(DICT[di])};
 $('#dshow').onclick=()=>{$('#dpeek').textContent=dcur;$('#dpeek').hidden=false;setTimeout(()=>{$('#dpeek').hidden=true},5000)};
 $('#dgen').onclick=async()=>{if(!sample){$('#dscore').textContent='Indisponible dans cette vue.';return}$('#dgen').disabled=true;$('#dscore').textContent='Je prépare une phrase…';
 try{const w=weakest(3).map(i=>FI[i].t).join(', ');const r=await sample.json(`Écris une phrase de dictée ${LC.en} (${FR?'15 à 25':'10 à 18'} mots), naturelle et correcte, qui fait travailler ces règles : ${w}. Réponds UNIQUEMENT en JSON : {"phrase":"…"}`,{modelTier:'quick'});
 if(r?.phrase){newD(String(r.phrase));$('#dscore').textContent='Nouvelle phrase prête : écoute-la.';}else $('#dscore').textContent='Réessaie.'}catch(e){$('#dscore').textContent='La création a échoué.'}$('#dgen').disabled=false};
-const words=s=>s.trim().replace(/[’]/g,"'").replace(/\s+([;:!?,.])/g,'$1').split(/\s+/).filter(Boolean);
+const words=s=>s.trim().replace(/[’]/g,"'").replace(/\s+([;:!?,.])/g,'$1').split(/\s+/).filter(w=>strip(w));const wk=w=>nz(strip(w)); /* la ponctuation ne s'entend pas : elle ne compte pas */
+let dDone='';
 $('#dcheck').onclick=()=>{const a=words(dcur),b=words($('#dtxt').value);if(!b.length){$('#dscore').textContent='Écris la phrase d\'abord.';return}
 const n=a.length,m=b.length,L=Array.from({length:n+1},()=>Array(m+1).fill(0));
-for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=nz(a[i])===nz(b[j])?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
-let i=0,j=0;const h=[];while(i<n||j<m){if(i<n&&j<m&&nz(a[i])===nz(b[j])){h.push(`<span>${esc(a[i])}</span>`);i++;j++}else if(j<m&&(i>=n||L[i][j+1]>=L[i+1][j])){h.push(`<span class="x">${esc(b[j])}</span>`);j++}else{h.push(`<span class="y">${esc(a[i])}</span>`);i++}}
+for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=wk(a[i])===wk(b[j])?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+let i=0,j=0;const h=[],bads=[],goods=[],pairs=[],pair=()=>{if(bads.length===goods.length)bads.forEach((x,q)=>pairs.push([strip(x),strip(goods[q])]));bads.length=goods.length=0};while(i<n||j<m){if(i<n&&j<m&&wk(a[i])===wk(b[j])){pair();h.push(`<span>${esc(a[i])}</span>`);i++;j++}else if(j<m&&(i>=n||L[i][j+1]>=L[i+1][j])){bads.push(b[j]);h.push(`<span class="x">${esc(b[j])}</span>`);j++}else{goods.push(a[i]);h.push(`<span class="y">${esc(a[i])}</span>`);i++}}pair();
 const errs=Math.max(n,m)-L[0][0];$('#dres').innerHTML=h.join(' ');
 $('#dscore').textContent=errs?`${errs} faute${errs>1?'s':''} sur ${n} mots.`:'Zéro faute, bravo !';
+if(dDone===dcur)return;dDone=dcur; /* une phrase ne compte qu'une fois */
+const nb=pairs.map(([x,y])=>{const id=guessFiche(x,y);return FI[id]&&{faux:x,juste:y,cat:CATS.includes(FI[id].c)?FI[id].c:'orthographe d\'usage',fiche:id,regle:FI[id].r,d:Date.now()}}).filter(Boolean);
+if(nb.length){book=nb.concat(book).slice(0,800);save(K('book'),book);const ids=[...new Set(nb.map(e=>e.fiche))].slice(0,3);$('#dres').insertAdjacentHTML('beforeend',`<div class="bar" style="font-size:16px">${ids.map(id=>`<button class="blue" data-train="${id}">M'entraîner : ${esc(FI[id].t)}</button>`).join('')}</div>`)}
 const d=D();d.d++;if(!errs){d.dok++;score.dict++}saveAll()};
 
 /* --------- Fiches --------- */
@@ -705,7 +718,7 @@ $('#recent').innerHTML=book.slice(0,8).map(b=>`<div class="card"><span class="ta
 $('#rng').onclick=e=>{const b=e.target.closest('button');if(b){range=+b.dataset.r;renderProg()}};
 $('#reset').onclick=()=>{$('#dlg').hidden=false;$('#dno').focus()};
 $('#dno').onclick=()=>{$('#dlg').hidden=true};
-$('#dyes').onclick=()=>{book=[];score={ok:0,tot:0,dict:0};days={};th={};thd={};miss=[];seen={};save(K('book'),book);saveAll();$('#dlg').hidden=true;renderProg()};
+$('#dyes').onclick=()=>{save(K('wipe'),Date.now());book=[];score={ok:0,tot:0,dict:0};days={};th={};thd={};miss=[];seen={};save(K('book'),book);saveAll();$('#dlg').hidden=true;renderProg()};
 
 /* --------- Programme, parcours, leçons, test --------- */
 let pLv='Tout';
@@ -733,7 +746,8 @@ const m=$('#lsMore');if(m)m.onclick=()=>{S=null;renderPick();$('#genTh').value=i
 $('#pcGo').onclick=$('#startParc').onclick=()=>{const f=nextCh();if(f)startLesson(f.id)};
 $('#pcStart').onchange=e=>{start=+e.target.value;save(K('start'),start);renderProgramme()};
 $('#pcTest').onclick=()=>{const P=pool().filter(x=>!x.k.startsWith('g'));const items=PROG.levels.flatMap(n=>shuffle(P.filter(x=>FI[x.th]?.n===n)).slice(0,PER));startSession(items,'Test de niveau',{test:true})};
-const endTest=()=>{const rows=PROG.levels.map(n=>[n,S.lr[n]||[0,0]]);let st=rows.findIndex(([n,r])=>r[1]&&r[0]<r[1]);if(st<0)st=PROG.levels.length-1;
+const endTest=()=>{const rows=PROG.levels.map(n=>[n,S.lr[n]||[0,0]]);/* une faute isolée ne suffit pas : on regarde chaque niveau avec le suivant */
+let st=rows.findIndex(([n,r],i)=>{const q=rows[i+1]?.[1]||[0,0],t=r[1]+q[1];return r[1]&&r[0]<r[1]&&(r[0]+q[0])/t<.75});if(st<0)st=PROG.levels.length-1;
 start=st;save(K('start'),start);$('#combo').textContent='';$('#pInfo').textContent='Test de niveau terminé';$('#pBar').style.width='100%';
 $('#pBox').innerHTML=`<p class="q">Score : <b>${S.ok} / ${S.items.length}</b></p><div class="rows" style="max-width:420px">${rows.map(([n,r])=>`<div class="row" style="grid-template-columns:6.5em minmax(0,1fr) 4em"><span>${esc(n)}</span><div class="meter"><i style="width:${r[1]?r[0]/r[1]*100:0}%;background:${r[0]===r[1]?'var(--ok)':'var(--red)'}"></i></div><span>${r[0]}/${r[1]}</span></div>`).join('')}</div>
 <p class="hand" style="margin-top:16px">Je te conseille de commencer au niveau ${esc(PROG.levels[st])}.</p><p class="muted small">Ton parcours démarre à ce niveau. Tu peux le changer dans l'onglet Programme.</p>
@@ -760,8 +774,9 @@ if(c===CUR){LANG=c;$('#lp').hidden=true;return}try{tts?.stop()}catch(e){}try{spe
 if(!LANG)renderLP();
 
 /* --------- Sauvegarde --------- */
+$('#priv').textContent=STANDALONE?'Ta progression reste sur cet appareil. Les textes que tu fais corriger sont envoyés au service LanguageTool.':'Ta progression est enregistrée dans Claude. Les textes que tu fais corriger sont lus par Claude.';
 if(window.__plumeCloud)$('#dataNote').textContent='Ta progression est enregistrée sur ton compte Claude : tu la retrouves à chaque visite. Tu peux aussi en garder une copie.';
-$('#bkOut').onclick=()=>{const o={app:'plume',v:1,date:new Date().toISOString(),data:{}};Object.keys(localStorage).filter(k=>k.startsWith('plume.')&&k!=='plume.__t').forEach(k=>o.data[k]=localStorage.getItem(k));
+$('#bkOut').onclick=()=>{const o={app:'plume',v:1,date:new Date().toISOString(),data:{}};Object.keys(localStorage).filter(k=>k.startsWith('plume.')&&!k.startsWith('plume.__')).forEach(k=>o.data[k]=localStorage.getItem(k));
 const fn=`plume-sauvegarde-${today()}.json`,ok='Sauvegarde créée. Garde le fichier (Fichiers, iCloud, mail…).';
 if(!STANDALONE){claude.use('downloads').then(d=>d?d.save({filename:fn,data:JSON.stringify(o)}).then(()=>{$('#bkSt').textContent=ok}):Promise.reject()).catch(()=>{$('#bkSt').textContent='Le téléchargement n\'a pas été fait ici. Ta progression reste enregistrée sur ton compte.'});return}
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();$('#bkSt').textContent=ok};
@@ -775,22 +790,49 @@ if(!STANDALONE){claude.use('sample').then(s=>{sample=s}).catch(()=>{});claude.us
 else{['#genBox','#dgen'].forEach(q=>$(q).hidden=true);$('#ltNote').hidden=false;if(!WS)audioOff();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
 };
-/* Démarrage : récupère la progression enregistrée sur le compte (dans Claude) avant d'afficher l'appli. */
-(()=>{const SA=!(window.claude&&typeof window.claude.use==='function'),TS='plume.__t';
-const ts=()=>{try{return JSON.parse(localStorage.getItem(TS))||{}}catch(e){return{}}};
+/* Démarrage : fusionne la progression du compte (dans Claude) et celle de l'appareil avant d'afficher l'appli.
+   __t = date de la dernière modification locale, __s = date de la dernière version synchronisée. */
+(()=>{const SA=!(window.claude&&typeof window.claude.use==='function'),TS='plume.__t',SS='plume.__s';
+const rd=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}},wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let col=null,timer=0,ran=false;const dirty=new Set();
-const flush=async()=>{if(!col)return;const ks=[...dirty];dirty.clear();const t=ts();for(const k of ks){const v=localStorage.getItem(k);if(v==null)continue;try{await col.doc(k).set({v,t:t[k]||Date.now()})}catch(e){dirty.add(k)}}};
-window.__plumeSync=k=>{const t=ts();t[k]=Date.now();try{localStorage.setItem(TS,JSON.stringify(t))}catch(e){}if(!col)return;dirty.add(k);clearTimeout(timer);timer=setTimeout(flush,1200)};
+const mine=()=>Object.keys(localStorage).filter(k=>k.startsWith('plume.')&&!k.startsWith('plume.__'));
+const flush=async()=>{if(!col)return;const ks=[...dirty];dirty.clear();for(const k of ks){const v=localStorage.getItem(k),t=rd(TS)[k]||Date.now();if(v==null)continue;try{await col.doc(k).set({v,t});const s=rd(SS);s[k]=t;wr(SS,s)}catch(e){dirty.add(k)}}};
+window.__plumeSync=k=>{const t=rd(TS);t[k]=Date.now();wr(TS,t);if(!col)return;dirty.add(k);clearTimeout(timer);timer=setTimeout(flush,1200)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&dirty.size){clearTimeout(timer);flush()}});
+const uniq=(a,b,f)=>{const s=new Set();return a.concat(b).filter(x=>{const k=f(x);return s.has(k)?false:s.add(k)})};
+/* fusion de deux versions modifiées chacune de leur côté ; n = la plus récente, o = l'autre */
+const merge=(k,ns,os)=>{let n,o;try{n=JSON.parse(ns);o=JSON.parse(os)}catch(e){return ns}const q=k.split('.').pop(),sum=d=>(d?.tot||0)+(d?.d||0)+(d?.c||0);
+if(!n||!o||typeof n!=='object'||typeof o!=='object')return ns;const r=Array.isArray(n)?n:{...n};
+if(q==='days')Object.keys(o).forEach(d=>{if(sum(o[d])>sum(r[d]))r[d]=o[d]});
+else if(q==='th')Object.keys(o).forEach(d=>{if((o[d]?.length||0)>(r[d]?.length||0))r[d]=o[d]});
+else if(q==='seen'||q==='thd'||q==='score')Object.keys(o).forEach(d=>{r[d]=Math.max(r[d]||0,o[d]||0)});
+else if(q==='miss')return JSON.stringify(uniq(n,o,x=>x));
+else if(q==='gen')return JSON.stringify(uniq(n,o,x=>x.k));
+else if(q==='chap')return JSON.stringify(uniq(n,o,x=>x.id));
+else if(q==='book')return JSON.stringify(uniq(n,o,x=>x.d+x.faux+x.juste).sort((a,b)=>b.d-a.d).slice(0,800));
+return JSON.stringify(r)};
+const nsOf=k=>k.slice(0,k.lastIndexOf('.')+1);
+/* renvoie true si l'appareil a reçu quelque chose */
+const reconcile=R=>{const t=rd(TS),s=rd(SS);let got=false;const wipe=k=>Math.max(+localStorage.getItem(nsOf(k)+'wipe')||0,+R[nsOf(k)+'wipe']?.v||0);
+new Set([...Object.keys(R),...mine()]).forEach(k=>{const l=localStorage.getItem(k),r=R[k],w=wipe(k);
+if(!r){dirty.add(k);return}
+const take=()=>{if(l!==r.v){localStorage.setItem(k,r.v);got=true}t[k]=s[k]=r.t};
+if(l==null)return take();if(l===r.v){t[k]=s[k]=r.t;return}
+const lt=t[k]||0;if(r.t<w&&lt>=w){dirty.add(k);return}if(lt<w&&r.t>=w)return take();
+if(s[k]!=null&&s[k]===lt)return take();if(s[k]!=null&&s[k]===r.t){dirty.add(k);return}
+const m=lt>r.t?merge(k,l,r.v):merge(k,r.v,l);if(m!==l){localStorage.setItem(k,m);got=true}
+if(m===r.v)t[k]=s[k]=r.t;else{t[k]=Date.now();dirty.add(k)}});
+wr(TS,t);wr(SS,s);return got};
 const run=()=>{if(ran)return;ran=true;PLUME_MAIN()};
 if(SA){try{navigator.storage?.persist?.()}catch(e){}run();return}
 const to=setTimeout(run,8000);
 (async()=>{try{const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;
-const id=await user.id();if(!id)return;const c=db.collection('data/users/'+id),snap=await c.get(),t=ts(),rt={};
-snap.docs.forEach(d=>{const x=d.data();if(typeof x?.v!=='string')return;rt[d.id]=x.t||0;if(!ran&&(!(d.id in t)||rt[d.id]>t[d.id])){try{localStorage.setItem(d.id,x.v);t[d.id]=rt[d.id]}catch(e){}}});
-try{localStorage.setItem(TS,JSON.stringify(t))}catch(e){}
-Object.keys(localStorage).filter(k=>k.startsWith('plume.')&&k!==TS&&(!(k in rt)||(t[k]||0)>rt[k])).forEach(k=>dirty.add(k));
-col=c;window.__plumeCloud=true}catch(e){}finally{clearTimeout(to);run();if(dirty.size)flush()}})()})();
+const id=await user.id();if(!id)return;const c=db.collection('data/users/'+id),read=async()=>{const R={};(await c.get()).docs.forEach(d=>{const x=d.data();if(typeof x?.v==='string')R[d.id]={v:x.v,t:x.t||0}});return R};
+const R0=await read();
+/* réponse arrivée après l'affichage : on attend la fin de la série, puis on fusionne et on recharge */
+if(ran){const busy=()=>!document.querySelector('#play').hidden||!document.querySelector('#lp').hidden&&localStorage.getItem('plume.days')==null&&!Object.keys(R0).length;
+const later=async()=>{if(busy()){setTimeout(later,2000);return}const got=reconcile(await read());if(got){location.reload();return}col=c;window.__plumeCloud=true;flush()};later().catch(()=>{});return}
+reconcile(R0);col=c;window.__plumeCloud=true}catch(e){}finally{clearTimeout(to);run();if(col&&dirty.size)flush()}})()})();
 </script>
 </body>
 </html>
