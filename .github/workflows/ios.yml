@@ -38,17 +38,31 @@ jobs:
           SELFTEST=1 npm run ios
           set -o pipefail; xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO build | tail -40
           test -d build/sim/Build/Products/Debug-iphonesimulator/App.app
+      - run: tar -czf build/app-simulateur.tgz -C build/sim/Build/Products/Debug-iphonesimulator App.app
+      - uses: actions/upload-artifact@v4
+        with: {name: app-simulateur, path: build/app-simulateur.tgz}
+
+  simulateur:
+    needs: verifier
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [xcode-27, macos-26]
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: app-simulateur, path: build}
+      - run: tar -xzf build/app-simulateur.tgz -C build
       - name: Lancer l'appli et lire l'autotest
         timeout-minutes: 15
+        env: {APP: build/App.app}
         run: bash scripts/simulateur.sh 2>&1 | tee build/deroule.txt; exit ${PIPESTATUS[0]}
-      - name: Résultats dans le journal
-        if: always()
-        timeout-minutes: 3
-        run: tail -n 80 build/deroule.txt
       - uses: actions/upload-artifact@v4
         if: always()
         timeout-minutes: 5
-        with: {name: resultats, path: "build/shots\nbuild/deroule.txt"}
+        with: {name: "resultats-${{ matrix.mac }}", path: "build/shots\nbuild/deroule.txt"}
 
   testflight:
     if: ${{ inputs.testflight }}
