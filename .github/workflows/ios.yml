@@ -12,7 +12,7 @@ permissions:
   contents: read
 concurrency:
   group: ios-${{ inputs.testflight && 'envoi' || 'test' }}
-  cancel-in-progress: ${{ !inputs.testflight }}
+  cancel-in-progress: false
 env:
   WEB_DIR: web
 jobs:
@@ -27,6 +27,12 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 24}
       - run: npm ci
+      - name: Compiler la version iPhone définitive, sans signature
+        run: |
+          npm run ios
+          test ! -e ios/App/App/public/selftest.js
+          set -o pipefail; xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/dev CODE_SIGNING_ALLOWED=NO build | tail -15
+          ls build/dev/Build/Products/Release-iphoneos/App.app
       - name: Compiler pour le simulateur, avec l'autotest
         run: |
           SELFTEST=1 npm run ios
@@ -35,27 +41,14 @@ jobs:
       - name: Lancer l'appli et lire l'autotest
         timeout-minutes: 14
         run: bash scripts/simulateur.sh
+      - name: Résultats dans le journal
+        if: always()
+        timeout-minutes: 3
+        run: tail -n 80 build/shots/*.txt
       - uses: actions/upload-artifact@v4
         if: always()
+        timeout-minutes: 5
         with: {name: resultats, path: build/shots}
-
-  definitive:
-    if: ${{ !inputs.testflight }}
-    runs-on: xcode-27
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with: {ref: gh-pages, path: web}
-      - uses: actions/setup-node@v4
-        with: {node-version: 24}
-      - run: npm ci
-      - name: Compiler la version iPhone définitive, sans signature
-        run: |
-          npm run ios
-          test ! -e ios/App/App/public/selftest.js
-          set -o pipefail; xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/dev CODE_SIGNING_ALLOWED=NO build | tail -15
-          ls build/dev/Build/Products/Release-iphoneos/App.app
 
   testflight:
     if: ${{ inputs.testflight }}

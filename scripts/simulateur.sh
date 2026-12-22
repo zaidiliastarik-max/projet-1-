@@ -1,7 +1,8 @@
 #!/bin/bash
 # Installe l'appli dans un iPhone simulé, la lance deux fois et lit l'autotest. Chaque commande a une limite de temps.
 O=build/shots; mkdir -p $O; APP=build/sim/Build/Products/Debug-iphonesimulator/App.app; B=com.plumecoach.app
-lim(){ local n=$1; shift; echo "[$(date +%T)] $*"; perl -e 'alarm shift; exec @ARGV or die' "$n" "$@"; local c=$?; [ $c = 0 ] || echo "  -> code $c"; return $c; }
+lim(){ local n=$1; shift; echo "[$(date +%T)] charge $(sysctl -n vm.loadavg) : $*"; perl -e 'alarm shift; exec @ARGV or die' "$n" "$@"; local c=$?; [ $c = 0 ] || echo "  -> code $c"; return $c; }
+exec > >(tee $O/deroule.txt) 2>&1
 xcrun simctl list devices available | grep -E '^--|iPhone' | tee $O/appareils.txt
 ID=$(xcrun simctl list devices available -j | python3 -c "
 import json,sys
@@ -9,7 +10,8 @@ d=json.load(sys.stdin)['devices'];L=[(k,x['name'],x['udid']) for k,v in d.items(
 for n in ('iPhone 18 Pro','iPhone 17','iPhone Air'):
     m=sorted(x for x in L if x[1]==n)
     if m: print(m[0][2]);break")
-echo "appareil : $ID"; [ -n "$ID" ] || exit 1
+trap 'lim 60 xcrun simctl shutdown $ID' EXIT
+echo "appareil : $ID"; sysctl -n hw.ncpu hw.memsize; [ -n "$ID" ] || exit 1
 lim 60 xcrun simctl boot $ID
 lim 300 xcrun simctl bootstatus $ID -b | tail -3
 lim 120 xcrun simctl install $ID $APP || exit 1
