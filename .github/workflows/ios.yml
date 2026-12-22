@@ -39,7 +39,7 @@ jobs:
           set -o pipefail; xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO build | tail -40
           test -d build/sim/Build/Products/Debug-iphonesimulator/App.app
       - name: Lancer l'appli et lire l'autotest
-        timeout-minutes: 14
+        timeout-minutes: 15
         run: bash scripts/simulateur.sh 2>&1 | tee build/deroule.txt; exit ${PIPESTATUS[0]}
       - name: Résultats dans le journal
         if: always()

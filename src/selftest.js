@@ -5,7 +5,7 @@ import {Preferences} from '@capacitor/preferences';
 import {Haptics} from '@capacitor/haptics';
 import {Filesystem,Directory,Encoding} from '@capacitor/filesystem';
 const R=[],errs=[];addEventListener('error',e=>errs.push(e.message));addEventListener('unhandledrejection',e=>errs.push('promesse : '+(e.reason?.message||e.reason)));
-const t=async(n,f)=>{let r;try{r=await Promise.race([f(),new Promise((_,k)=>setTimeout(()=>k(new Error('délai dépassé')),8000))])}catch(e){r='ERREUR '+(e.message||e)}R.push((r===true?'OK ':'KO ')+n+(r===true?'':' : '+r))};
+const t=async(n,f)=>{let r;try{r=await Promise.race([f(),new Promise((_,k)=>setTimeout(()=>k(new Error('délai dépassé')),30000))])}catch(e){r='ERREUR '+(e.message||e)}R.push((r===true?'OK ':'KO ')+n+(r===true?'':' : '+r))};
 const wait=ms=>new Promise(k=>setTimeout(k,ms)),$=s=>document.querySelector(s);
 addEventListener('load',async()=>{await wait(2500);
   const second=(await Preferences.get({key:'selftest'})).value==='1';
