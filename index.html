@@ -235,7 +235,7 @@ header h1{padding-right:150px}
 <div class="paper"><textarea id="txt" spellcheck="false" autocorrect="off" autocapitalize="sentences" aria-label="Ton texte à corriger">Hier, je suis allé au marché avec mes parent. Il y avait beaucoup de monde et on a acheter des pommes qui était très bonne. Ces vrai que les fruits de saison sont meilleur, mais il faut ce lever tôt pour les trouvés.</textarea>
 <div id="out" class="copy" hidden></div></div>
 <div class="bar"><button class="main" id="go">Corriger mon texte</button><button id="edit" hidden>Modifier le texte</button><button id="copyfix" hidden>Copier le texte corrigé</button><span id="st" class="muted small" role="status"></span></div>
-<p class="muted small">Texte d'exemple déjà rempli : remplace-le par le tien. Chaque faute nourrit tes séries ciblées.</p><p class="muted small" id="ltNote" hidden>Dans l'appli, la correction est faite par LanguageTool : ton texte est envoyé à ses serveurs pour être analysé. Elle demande une connexion internet.</p>
+<p class="muted small">Texte d'exemple déjà rempli : remplace-le par le tien. Chaque faute nourrit tes séries ciblées.</p><p class="muted small" id="ltNote" hidden>Dans l'appli, la correction est faite par <a href="https://languagetool.org" target="_blank" rel="noopener">LanguageTool</a> : ton texte est envoyé à ses serveurs pour être analysé. Elle demande une connexion internet.</p>
 </div>
 <aside><h2>Les corrections</h2><p id="bilan" class="hand" hidden></p>
 <div id="errs" class="cards"><div class="empty">Clique sur « Corriger mon texte ». Chaque faute apparaît ici avec sa règle et un bouton pour t'entraîner dessus.</div></div></aside>
@@ -500,7 +500,7 @@ else h=`<p class="muted small">${x.t==='p'?esc(x.cons):'Clique sur le mot qui co
 $('#pBox').innerHTML=h+'<div id="fb"></div>';
 if(x.t==='w')$('#wi').focus({preventScroll:true});else $('#pBox').querySelector('button')?.focus({preventScroll:true});const pr=$('#play').getBoundingClientRect();if(pr.top<0||pr.top>innerHeight*.5)scrollTo({top:scrollY+pr.top-12,behavior:'smooth'});};
 const strip=w=>w.replace(/^[¿¡«"(]+/,'').replace(/[.,;:!?…،؛؟»")]+$/,'');
-const answer=(ok,shown)=>{const x=S.items[S.i];S.done=true;const lv0=level(x.th);if(!ok)(S.wrong=S.wrong||[]).push({x,shown});thd[x.th]=Date.now();
+const answer=(ok,shown)=>{const x=S.items[S.i];S.done=true;const lv0=level(x.th);window.__plumeNative?.answer(ok);if(!ok)(S.wrong=S.wrong||[]).push({x,shown});thd[x.th]=Date.now();
 const d=D();d.tot++;if(ok)d.ok++;score.tot++;if(ok)score.ok++;if(S.test){const n=FI[x.th]?.n;const r=S.lr[n]=S.lr[n]||[0,0];r[1]++;if(ok)r[0]++}
 (th[x.th]=th[x.th]||[]).push(ok?1:0);th[x.th]=th[x.th].slice(-12);seen[x.k]=Date.now();
 if(ok){miss=miss.filter(k=>k!==x.k);S.ok++;S.combo++;S.best=Math.max(S.best,S.combo)}else{if(!miss.includes(x.k))miss.push(x.k);S.combo=0}
@@ -572,7 +572,8 @@ const x=A[A.length-1]||'',y=B[B.length-1]||'';if(/(er|é|ée|és|ées|ez)$/.test
 if(y.startsWith(x)&&/^(nt|ent)$/.test(y.slice(x.length)))return 'cm1-ent';if(y.startsWith(x)&&/^(e|s|es|x)$/.test(y.slice(x.length)))return 'gn';if(x.startsWith(y)&&/^(e|s|es|x)$/.test(x.slice(y.length)))return 'gn';
 if(/ait$/.test(x)&&/aient$/.test(y))return 'sv';if(x&&y&&x!==y&&x.normalize('NFD').replace(/\p{M}/gu,'')===y.normalize('NFD').replace(/\p{M}/gu,''))return 'acc';return ''};
 const ltCat=r=>{const id=(r?.category?.id||'')+' '+(r?.id||'');return /HOMONYM|PARONYM/.test(id)?'homophone':/TYPOGRAPHY|PUNCT|ESPACE|VIRG/.test(id)?'ponctuation':/CASING|MAJ/.test(id)?'majuscule':/CONJ|VERB|INFINITIF|PP_|PARTICIP/.test(id)?'conjugaison':/TYPO|SPELL|ORTH/.test(id)?"orthographe d'usage":/GRAMMAR|ACCORD|AGREEMENT/.test(id)?'accord':'syntaxe'};
-async function ltCorrect(raw,t){if(t.length>15000){st.textContent='Texte trop long : 15 000 caractères maximum.';return}
+async function ltCorrect(raw,t){const lim=LC.dir==='rtl'?9000:15000;if(t.length>lim){st.textContent=`Texte trop long : ${lim.toLocaleString('fr-FR')} caractères maximum.`;return}
+if(window.__plumeNative&&!window.__plumeNative.consent()){st.textContent='Texte non envoyé. Les exercices, la dictée et les fiches marchent sans envoi.';return}
 if(!navigator.onLine){st.textContent='Pas de connexion : la correction a besoin d\'internet. Les exercices, eux, marchent hors ligne.';return}
 $('#go').disabled=true;st.textContent='Correction en cours…';
 try{const res=await fetch('https://api.languagetool.org/v2/check',{method:'POST',body:new URLSearchParams({text:raw,language:LC.lt})});
@@ -672,7 +673,7 @@ const fold=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
 let fLv='Tout';
 const renderF=(open)=>{const q=fold($('#fq').value);const L=FICHES.filter(f=>(fLv==='Tout'||f.n===fLv||open===f.id)&&fold(f.t+' '+f.c+' '+f.r+' '+f.a).includes(q));
 $('#flv').innerHTML=['Tout'].concat(LEVELS.filter(n=>FICHES.some(f=>f.n===n))).map(n=>`<button data-flv="${esc(n)}" aria-pressed="${n===fLv}"${n===fLv?' class="blue"':''}>${esc(n)}</button>`).join('');
-$('#flist').innerHTML=L.length?L.map(f=>{const l=level(f.id);return`<details class="card" id="f-${f.id}"${open===f.id?' open':''}><summary>${esc(f.t)}</summary><span class="tag">${esc(f.n)} · ${esc(f.c)}</span> <span class="lvl l${l}">${LV[l]}</span><p style="margin:6px 0">${esc(f.r)}</p><p class="note"><span class="hand">Astuce :</span> ${esc(f.a)}</p><ul class="ex">${f.e.map(x=>`<li${dirA(x)}>${esc(x)}</li>`).join('')}</ul><div class="bar" style="margin-bottom:0"><button class="blue" data-train="${f.id}">M'entraîner</button>${f.u?`<button data-del="${f.id}">Supprimer ce chapitre</button>`:''}</div></details>`}).join(''):`<div class="empty">Aucune fiche pour « ${esc($('#fq').value)} ». <button class="blue" id="fMk">Créer ce chapitre pour m'entraîner</button></div>`};
+$('#flist').innerHTML=L.length?L.map(f=>{const l=level(f.id);return`<details class="card" id="f-${f.id}"${open===f.id?' open':''}><summary>${esc(f.t)}</summary><span class="tag">${esc(f.n)} · ${esc(f.c)}</span> <span class="lvl l${l}">${LV[l]}</span><p style="margin:6px 0">${esc(f.r)}</p><p class="note"><span class="hand">Astuce :</span> ${esc(f.a)}</p><ul class="ex">${f.e.map(x=>`<li${dirA(x)}>${esc(x)}</li>`).join('')}</ul><div class="bar" style="margin-bottom:0"><button class="blue" data-train="${f.id}">M'entraîner</button>${f.u?`<button data-del="${f.id}">Supprimer ce chapitre</button>`:''}</div></details>`}).join(''):`<div class="empty">Aucune fiche pour « ${esc($('#fq').value)} ».${STANDALONE?'':' <button class="blue" id="fMk">Créer ce chapitre pour m\'entraîner</button>'}</div>`};
 $('#fq').oninput=()=>renderF();
 $('#flv').onclick=e=>{const b=e.target.closest('[data-flv]');if(b){fLv=b.dataset.flv;renderF()}};
 $('#flist').addEventListener('click',e=>{if(e.target.id==='fMk'){$('#ts').value=$('#fq').value;S=null;go('entrainement');renderPick();return}
@@ -779,13 +780,14 @@ if(window.__plumeCloud)$('#dataNote').textContent='Ta progression est enregistr�
 $('#bkOut').onclick=()=>{const o={app:'plume',v:1,date:new Date().toISOString(),data:{}};Object.keys(localStorage).filter(k=>k.startsWith('plume.')&&!k.startsWith('plume.__')).forEach(k=>o.data[k]=localStorage.getItem(k));
 const fn=`plume-sauvegarde-${today()}.json`,ok='Sauvegarde créée. Garde le fichier (Fichiers, iCloud, mail…).';
 if(!STANDALONE){claude.use('downloads').then(d=>d?d.save({filename:fn,data:JSON.stringify(o)}).then(()=>{$('#bkSt').textContent=ok}):Promise.reject()).catch(()=>{$('#bkSt').textContent='Le téléchargement n\'a pas été fait ici. Ta progression reste enregistrée sur ton compte.'});return}
+if(window.__plumeNative){window.__plumeNative.share(fn,JSON.stringify(o)).then(()=>{$('#bkSt').textContent=ok}).catch(()=>{$('#bkSt').textContent='Sauvegarde annulée.'});return}
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();$('#bkSt').textContent=ok};
 $('#bkIn').onclick=()=>$('#bkFile').click();
 $('#bkFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(o?.app!=='plume'||typeof o.data!=='object')throw 0;
 Object.entries(o.data).forEach(([k,v])=>{if(k.startsWith('plume.')&&typeof v==='string'){localStorage.setItem(k,v);window.__plumeSync?.(k)}});$('#bkSt').textContent='Progression restaurée. Rechargement…';setTimeout(()=>location.reload(),900)}
 catch(err){$('#bkSt').textContent='Ce fichier n\'est pas une sauvegarde de Plume.'}e.target.value=''};
 
-renderF();route();
+renderF();route();window.__plumeNative?.ready();
 if(!STANDALONE){claude.use('sample').then(s=>{sample=s}).catch(()=>{});claude.use('tts').then(t=>{tts=t;if(!t&&!WS)audioOff()}).catch(()=>{if(!WS)audioOff()})}
 else{['#genBox','#dgen'].forEach(q=>$(q).hidden=true);$('#ltNote').hidden=false;if(!WS)audioOff();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
@@ -797,7 +799,7 @@ const rd=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{
 let col=null,timer=0,ran=false;const dirty=new Set();
 const mine=()=>Object.keys(localStorage).filter(k=>k.startsWith('plume.')&&!k.startsWith('plume.__'));
 const flush=async()=>{if(!col)return;const ks=[...dirty];dirty.clear();for(const k of ks){const v=localStorage.getItem(k),t=rd(TS)[k]||Date.now();if(v==null)continue;try{await col.doc(k).set({v,t});const s=rd(SS);s[k]=t;wr(SS,s)}catch(e){dirty.add(k)}}};
-window.__plumeSync=k=>{const t=rd(TS);t[k]=Date.now();wr(TS,t);if(!col)return;dirty.add(k);clearTimeout(timer);timer=setTimeout(flush,1200)};
+window.__plumeSync=k=>{const t=rd(TS);t[k]=Date.now();wr(TS,t);window.__plumeNative?.saved();if(!col)return;dirty.add(k);clearTimeout(timer);timer=setTimeout(flush,1200)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&dirty.size){clearTimeout(timer);flush()}});
 const uniq=(a,b,f)=>{const s=new Set();return a.concat(b).filter(x=>{const k=f(x);return s.has(k)?false:s.add(k)})};
 /* fusion de deux versions modifiées chacune de leur côté ; n = la plus récente, o = l'autre */
@@ -824,7 +826,7 @@ const m=lt>r.t?merge(k,l,r.v):merge(k,r.v,l);if(m!==l){localStorage.setItem(k,m)
 if(m===r.v)t[k]=s[k]=r.t;else{t[k]=Date.now();dirty.add(k)}});
 wr(TS,t);wr(SS,s);return got};
 const run=()=>{if(ran)return;ran=true;PLUME_MAIN()};
-if(SA){try{navigator.storage?.persist?.()}catch(e){}run();return}
+if(SA){if(window.__plumeNative){window.__plumeNative.boot().finally(run);return}try{navigator.storage?.persist?.()}catch(e){}run();return}
 const to=setTimeout(run,8000);
 (async()=>{try{const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;
 const id=await user.id();if(!id)return;const c=db.collection('data/users/'+id),read=async()=>{const R={};(await c.get()).docs.forEach(d=>{const x=d.data();if(typeof x?.v==='string')R[d.id]={v:x.v,t:x.t||0}});return R};
