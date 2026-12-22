@@ -1,0 +1,8 @@
+{
+  "appId": "com.plumecoach.app",
+  "appName": "Plume",
+  "webDir": "www",
+  "backgroundColor": "#2a3cff",
+  "ios": {"contentInset": "never", "preferredContentMode": "mobile"},
+  "plugins": {"SplashScreen": {"launchAutoHide": true, "launchShowDuration": 3000, "showSpinner": false}}
+}

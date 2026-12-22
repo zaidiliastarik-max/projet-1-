@@ -1,0 +1,7 @@
+/* bande de couleur sous l'heure et la batterie quand la page défile */
+body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-inset-top);background:var(--band);z-index:19}
+body{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+button,nav,.card h3{-webkit-user-select:none;user-select:none}
+#bankN{display:none}#remCard{margin-top:28px}
+#remAt{font:600 16px "Plus Jakarta Sans",sans-serif;min-height:44px;border-radius:12px;border:2px solid var(--bd);background:var(--bg);color:var(--ink);padding:0 12px;margin-left:8px}
+footer a{color:var(--blue)}footer.band{padding-bottom:calc(24px + env(safe-area-inset-bottom))}

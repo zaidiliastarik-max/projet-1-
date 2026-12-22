@@ -1,0 +1,8 @@
+node_modules/
+www/
+web/
+build/
+*.ipa
+*.p8
+ios/App/CapApp-SPM/symlinks/
+.DS_Store

@@ -1,0 +1,23 @@
+/* Construit www/ à partir du site (dossier donné par WEB_DIR, ../plume par défaut). */
+import fs from 'node:fs';import path from 'node:path';import {build} from 'esbuild';
+const W=process.env.WEB_DIR||'../plume',O='www',F='node_modules/@fontsource-variable/';
+fs.rmSync(O,{recursive:true,force:true});fs.mkdirSync(O+'/fonts',{recursive:true});fs.mkdirSync(O+'/brand');
+for(const f of fs.readdirSync(W))if(f.endsWith('.js')&&f!=='sw.js')fs.copyFileSync(path.join(W,f),path.join(O,f));
+for(const f of ['icon.svg','icon-180.png'])fs.copyFileSync(path.join(W,'brand',f),path.join(O,'brand',f));
+let css='';const face=(fam,pkg,sub,w,range)=>{const f=`${pkg}-${sub}-wght-normal.woff2`;fs.copyFileSync(`${F}${pkg}/files/${f}`,`${O}/fonts/${f}`);css+=`@font-face{font-family:"${fam}";src:url(fonts/${f}) format("woff2");font-weight:${w};font-display:block;unicode-range:${range}}\n`};
+const LAT='U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD',EXT='U+0100-0130,U+0132-0151,U+0154-02BA,U+02BD-02C5,U+1D00-1DBF,U+1E00-1EFF';
+face('Unbounded','unbounded','latin','200 900',LAT);face('Unbounded','unbounded','latin-ext','200 900',EXT);
+face('Plus Jakarta Sans','plus-jakarta-sans','latin','200 800',LAT);face('Plus Jakarta Sans','plus-jakarta-sans','latin-ext','200 800',EXT);
+face('Noto Naskh Arabic','noto-naskh-arabic','arabic','400 700','U+0600-06FF,U+0750-077F,U+200C-200F,U+FB50-FDFF,U+FE70-FEFC');
+fs.writeFileSync(O+'/native.css',css+fs.readFileSync('src/native.css','utf8'));
+await build({entryPoints:['src/native.js'],bundle:true,minify:true,format:'iife',target:'safari16.4',outfile:O+'/native.js'});
+const ST=process.env.SELFTEST==='1';if(ST)await build({entryPoints:['src/selftest.js'],bundle:true,format:'iife',target:'safari17',outfile:O+'/selftest.js'});
+let h=fs.readFileSync(path.join(W,'index.html'),'utf8');
+const cut=(re,to='')=>{if(!re.test(h))throw new Error('introuvable : '+re);h=h.replace(re,to)};
+cut(/<link rel="preconnect"[^>]*>\n/);cut(/<link href="https:\/\/fonts\.googleapis[^>]*>/,'<link rel="stylesheet" href="native.css">');
+cut(/<link rel="manifest"[^>]*>\n/);cut(/<link rel="artifact-thumbnail"[^>]*>\n/);cut(/<meta name="claude:search"[^>]*>\n/);
+cut(/if\(CUR==='ar'\)\{const l=document\.createElement\('link'\)[^\n]*\n/,'\n');
+cut(/<script src="programme\.js">/,'<script src="native.js"></script>\n<script src="programme.js">');
+if(/fonts\.g(oogleapis|static)/.test(h))throw new Error('police en ligne restante');
+if(ST)h=h.replace('<script src="native.js"></script>','<script src="native.js"></script>\n<script src="selftest.js"></script>');
+fs.writeFileSync(O+'/index.html',h);console.log('www prêt');

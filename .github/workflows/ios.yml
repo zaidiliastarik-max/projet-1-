@@ -1,0 +1,86 @@
+name: Appli iPhone
+on:
+  push:
+    branches: [ios]
+  workflow_dispatch:
+    inputs:
+      testflight:
+        description: "Envoyer sur TestFlight (compte Apple Developer nécessaire)"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+env:
+  WEB_DIR: web
+jobs:
+  verifier:
+    if: ${{ !inputs.testflight }}
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: gh-pages, path: web}
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: npm ci
+      - name: Compiler pour le simulateur, avec l'autotest
+        run: |
+          SELFTEST=1 npm run ios
+          set -o pipefail; xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO build | tail -40
+          test -d build/sim/Build/Products/Debug-iphonesimulator/App.app
+      - name: Lancer l'appli et lire l'autotest
+        run: |
+          mkdir -p build/shots
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')][0])")
+          xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b
+          xcrun simctl install $ID build/sim/Build/Products/Debug-iphonesimulator/App.app
+          for n in 1 2; do
+            xcrun simctl launch --terminate-running-process $ID com.plumecoach.app
+            D=$(xcrun simctl get_app_container $ID com.plumecoach.app data)
+            for i in $(seq 1 60); do test -f "$D/Documents/selftest$n.txt" && break; sleep 2; done
+            xcrun simctl io $ID screenshot build/shots/lancement$n.png
+            cat "$D/Documents/selftest$n.txt" | tee -a build/shots/autotest.txt
+          done
+          test $(grep -c '^FIN' build/shots/autotest.txt) = 2
+          ! grep '^KO' build/shots/autotest.txt
+      - name: Compiler la version iPhone définitive, sans signature
+        run: |
+          npm run ios
+          test ! -e ios/App/App/public/selftest.js
+          set -o pipefail; xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/dev CODE_SIGNING_ALLOWED=NO build | tail -15
+          ls build/dev/Build/Products/Release-iphoneos/App.app
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: resultats, path: build/shots}
+
+  testflight:
+    if: ${{ inputs.testflight }}
+    runs-on: xcode-27
+    timeout-minutes: 45
+    environment: apple
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: gh-pages, path: web}
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: npm ci
+      - run: npm run ios
+      - name: Signer et envoyer
+        env:
+          KEY: ${{ secrets.APPSTORE_API_KEY }}
+          KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          ISSUER: ${{ secrets.APPSTORE_ISSUER_ID }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          for v in KEY KEY_ID ISSUER TEAM; do test -n "${!v}" || { echo "Secret manquant : $v (voir README.md)"; exit 1; }; done
+          K="$RUNNER_TEMP/key.p8"; printf '%s' "$KEY" > "$K"; trap 'rm -f "$K"' EXIT
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$K" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER")
+          set -o pipefail; xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath build/App.xcarchive DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_IDENTITY="Apple Development" CURRENT_PROJECT_VERSION=${{ github.run_number }} "${AUTH[@]}" archive | tail -30
+          plutil -create xml1 build/export.plist
+          plutil -insert method -string app-store-connect build/export.plist
+          plutil -insert destination -string upload build/export.plist
+          plutil -insert teamID -string "$TEAM" build/export.plist
+          plutil -insert signingStyle -string automatic build/export.plist
+          xcodebuild -exportArchive -archivePath build/App.xcarchive -exportOptionsPlist build/export.plist -exportPath build/out "${AUTH[@]}"
