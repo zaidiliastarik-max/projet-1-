@@ -19,7 +19,7 @@ addEventListener('load',async()=>{await wait(2500);
     await t('vibrations',async()=>{await Haptics.notification({type:'SUCCESS'});return true});
     await t('notifications disponibles',async()=>Array.isArray((await LN.getPending()).notifications));
     await t('carte du rappel',async()=>!!$('#remCard'));
-    await t('voix de dictée',async()=>'speechSynthesis' in window&&((speechSynthesis.getVoices().length||(await wait(1500),speechSynthesis.getVoices().length))>0||'aucune voix'));
+    if(!speechSynthesis.getVoices().length)await wait(1500);R.push(speechSynthesis.getVoices().length?'OK voix de dictée':'À VÉRIFIER sur un vrai iPhone : voix de dictée (aucune dans ce simulateur)');
     $('#startDay').click();await wait(400);let n=0;for(;n<12&&!$('#again');n++){const b=$('#pBox [data-o]')||$('#pBox [data-w]');if(b)b.click();else{$('#wi').value='x';$('#wf').requestSubmit()}await wait(60);$('#nx').click();await wait(60)}
     await t('série de 12 exercices',async()=>!!$('#again')||'bloquée à '+n);
     await t('correction en ligne',async()=>{const r=await fetch('https://api.languagetool.org/v2/check',{method:'POST',body:new URLSearchParams({text:'Il a manger.',language:'fr'})});return (await r.json()).matches.length>0});

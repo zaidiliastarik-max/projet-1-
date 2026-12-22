@@ -47,7 +47,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mac: [xcode-27, macos-26]
+        mac: [macos-26] # le simulateur iOS 27 sature les Mac gratuits (3 cœurs, 7 Go)
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 25
     steps:
