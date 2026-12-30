@@ -1,4 +1,4 @@
-/* Ancienne adresse : retire la copie hors ligne puis envoie vers forgeFR. */
+/* Ancienne adresse : retire la copie hors ligne puis envoie vers la nouvelle adresse. */
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil((async () => {
   await self.registration.unregister();
