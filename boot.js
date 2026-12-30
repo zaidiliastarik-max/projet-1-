@@ -1,0 +1,2 @@
+/* Avant l'affichage : page d'accueil pour les nouveaux (site web seulement), appli directement pour les autres. */
+try{if(/^https?:$/.test(location.protocol)&&/(^|\.)(netlify\.app|github\.io|localhost)$/.test(location.hostname)&&!navigator.standalone&&!matchMedia('(display-mode:standalone)').matches&&(/[?&]accueil/.test(location.search)||(!localStorage.getItem('plume.lang')&&!location.hash)))document.documentElement.classList.add('out')}catch(e){}
