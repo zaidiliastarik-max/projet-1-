@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": {"node": ">=24"},
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "www": "node scripts/build-www.mjs",
     "ios": "node scripts/build-www.mjs && cap sync ios"
@@ -20,9 +22,6 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^9.2.0",
-    "@fontsource-variable/noto-naskh-arabic": "^5.3.1",
-    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
-    "@fontsource-variable/unbounded": "^5.3.1",
     "esbuild": "^0.28.2"
   }
 }
